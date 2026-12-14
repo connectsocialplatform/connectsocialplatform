@@ -1,459 +1,282 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Connect - Social Network</title>
-</head>
-<body>
-    <style>
-    
-    * {
-  box-sizing: border-box;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connect Social Network</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+  --blue:#2463eb;
+  --green:#15945c;
+  --ink:#172033;
+  --muted:#687386;
+  --line:#e3e8f0;
+  --bg:#f3f6fb;
 }
-
-:root {
-  --blue: #2463eb;
-  --green: #15945c;
-  --ink: #172033;
-  --muted: #687386;
-  --line: #e3e8f0;
-  --bg: #f3f6fb;
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Arial,sans-serif;
 }
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: Arial, sans-serif;
+button{cursor:pointer}
+.topbar{
+  height:64px;
+  background:white;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 5%;
+  position:sticky;
+  top:0;
+  z-index:10;
 }
-
-.topbar {
-  height: 64px;
-  background: white;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 5%;
-  position: sticky;
-  top: 0;
-  z-index: 10;
+.brand{
+  font-size:27px;
+  font-weight:bold;
+  color:var(--blue);
+  text-decoration:none;
 }
-
-.brand {
-  font-size: 28px;
-  font-weight: bold;
-  color: var(--blue);
-  text-decoration: none;
+#topUser{margin-left:auto;margin-right:15px;color:var(--muted)}
+main{max-width:1100px;margin:35px auto;padding:0 18px}
+.auth-layout{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:35px;
+  align-items:center;
+  min-height:65vh;
 }
-
-#topUser {
-  margin-left: auto;
-  margin-right: 15px;
-  color: var(--muted);
+.intro h1{font-size:44px;line-height:1.1}
+.intro p{font-size:19px;color:var(--muted)}
+.panel,.side-card{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:22px;
+  box-shadow:0 5px 20px rgba(0,0,0,.04);
 }
-
-main {
-  max-width: 1100px;
-  margin: 40px auto;
-  padding: 0 20px;
+.auth-panel{max-width:440px;width:100%;justify-self:end}
+.tabs{display:flex;gap:10px;margin-bottom:20px}
+.tab{
+  border:0;padding:11px 20px;border-radius:8px;
+  background:#edf1f8;font-weight:bold;
 }
-
-.auth-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 40px;
-  align-items: center;
-  min-height: 65vh;
+.tab.active{background:#e0eaff;color:var(--blue)}
+input,textarea{
+  width:100%;padding:13px;border:1px solid #d8dfeb;
+  border-radius:9px;margin-bottom:12px;font-size:15px;
+  font-family:inherit;
 }
-
-.intro h1 {
-  font-size: 48px;
-  line-height: 1.1;
+input:focus,textarea:focus{
+  outline:2px solid #b9ccff;border-color:var(--blue)
 }
-
-.intro p {
-  font-size: 20px;
-  color: var(--muted);
+.btn{
+  border:0;padding:12px 17px;border-radius:9px;
+  font-weight:bold;font-size:14px;
 }
-
-.panel,
-.side-card {
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  padding: 22px;
-  box-shadow: 0 5px 20px rgba(0,0,0,.04);
+.primary{background:var(--blue);color:white}
+.success{background:var(--green);color:white}
+.full{width:100%}
+.hidden{display:none!important}
+.separator{text-align:center;margin:18px;color:var(--muted)}
+.message{font-size:13px;min-height:20px;color:red}
+.app-layout{display:grid;grid-template-columns:250px 1fr;gap:25px}
+.side-card{text-align:center;height:fit-content}
+.avatar{
+  width:65px;height:65px;border-radius:50%;
+  background:#e0eaff;color:var(--blue);
+  display:grid;place-items:center;font-size:26px;
+  font-weight:bold;margin:auto;
 }
-
-.auth-panel {
-  max-width: 440px;
-  width: 100%;
-  justify-self: end;
+.feed{min-width:0}
+.notice{
+  background:#fff8df;padding:15px;border-radius:10px;
+  margin-bottom:15px;
 }
-
-.tabs {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
+.composer textarea{
+  border:0;background:#f7f9fc;resize:vertical;
 }
-
-.tab {
-  border: none;
-  padding: 10px 20px;
-  border-radius: 8px;
-  cursor: pointer;
-  background: #edf1f8;
+.composer-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;
 }
-
-.tab.active {
-  background: #e0eaff;
-  color: var(--blue);
-  font-weight: bold;
+.feed-list{display:grid;gap:15px;margin-top:20px}
+.post{padding:20px}
+.post-head{display:flex;align-items:center;gap:12px}
+.post-avatar{
+  width:40px;height:40px;border-radius:50%;
+  background:#e0eaff;display:grid;place-items:center;
+  font-weight:bold;
 }
-
-input,
-textarea {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #d8dfeb;
-  border-radius: 9px;
-  margin-bottom: 12px;
-  font-size: 15px;
-  font-family: inherit;
+.post-author{font-weight:bold}
+.post-date{font-size:12px;color:var(--muted)}
+.post-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:18px 0}
+.post-actions{
+  border-top:1px solid var(--line);padding-top:10px;
+  display:flex;gap:15px;
 }
-
-input:focus,
-textarea:focus {
-  outline: 2px solid #b9ccff;
-  border-color: var(--blue);
+.text-btn{
+  background:none;border:0;color:var(--blue);font-weight:bold;
 }
-
-.btn {
-  border: none;
-  padding: 12px 17px;
-  border-radius: 9px;
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 14px;
+.liked{color:#e11d48}
+.toast{
+  position:fixed;bottom:20px;left:50%;
+  transform:translateX(-50%);background:#172033;
+  color:white;padding:12px 20px;border-radius:10px;
+  opacity:0;pointer-events:none;z-index:20;
+  max-width:90%;text-align:center;
 }
-
-.primary {
-  background: var(--blue);
-  color: white;
-}
-
-.success {
-  background: var(--green);
-  color: white;
-}
-
-.full {
-  width: 100%;
-}
-
-.hidden {
-  display: none !important;
-}
-
-.separator {
-  text-align: center;
-  margin: 20px;
-  color: var(--muted);
-}
-
-.message {
-  color: red;
-  font-size: 13px;
-  min-height: 20px;
-}
-
-.app-layout {
-  display: grid;
-  grid-template-columns: 250px 1fr;
-  gap: 25px;
-}
-
-.side-card {
-  text-align: center;
-  height: fit-content;
-}
-
-.avatar {
-  width: 65px;
-  height: 65px;
-  border-radius: 50%;
-  background: #e0eaff;
-  color: var(--blue);
-  display: grid;
-  place-items: center;
-  font-size: 26px;
-  font-weight: bold;
-  margin: auto;
-}
-
-.feed {
-  min-width: 0;
-}
-
-.composer textarea {
-  border: none;
-  background: #f7f9fc;
-  resize: vertical;
-}
-
-.composer-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.feed-list {
-  display: grid;
-  gap: 15px;
-  margin-top: 20px;
-}
-
-.post {
-  padding: 20px;
-}
-
-.post-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.post-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #e0eaff;
-  display: grid;
-  place-items: center;
-  font-weight: bold;
-}
-
-.post-author {
-  font-weight: bold;
-}
-
-.post-date {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.post-body {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  margin: 18px 0;
-}
-
-.post-actions {
-  border-top: 1px solid var(--line);
-  padding-top: 10px;
-  display: flex;
-  gap: 15px;
-}
-
-.text-btn {
-  background: none;
-  border: none;
-  color: var(--blue);
-  cursor: pointer;
-  font-weight: bold;
-}
-
-.liked {
-  color: var(--blue);
-}
-
-.notice {
-  background: #fff8df;
-  padding: 15px;
-  border-radius: 10px;
-  margin-bottom: 15px;
-}
-
-.toast {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #172033;
-  color: white;
-  padding: 12px 20px;
-  border-radius: 10px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.toast.show {
-  opacity: 1;
-}
-
-@media (max-width: 760px) {
-  main {
-    margin: 20px auto;
-  }
-
-  .auth-layout {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-
-  .intro {
-    text-align: center;
-  }
-
-  .intro h1 {
-    font-size: 35px;
-  }
-
-  .auth-panel {
-    justify-self: center;
-  }
-
-  .app-layout {
-    grid-template-columns: 1fr;
-  }
+.toast.show{opacity:1}
+@media(max-width:760px){
+  main{margin:20px auto}
+  .auth-layout{grid-template-columns:1fr;gap:20px}
+  .intro{text-align:center}
+  .intro h1{font-size:34px}
+  .auth-panel{justify-self:center}
+  .app-layout{grid-template-columns:1fr}
 }
 </style>
+</head>
+
+<body>
+
 <header class="topbar">
-  <a class="brand" href="#">connect</a>
+  <a class="brand" href="#">Connect</a>
   <span id="topUser"></span>
-  <button id="logoutBtn" class="btn hidden">Log out</button>
+  <button id="logoutBtn" class="btn primary hidden">Log out</button>
 </header>
 
 <main>
-  <!-- Login and registration -->
-  <section id="authView" class="auth-layout">
 
-    <div class="intro">
-      <h1>Connect with people who matter.</h1>
-      <p>Share updates, meet friends and connect with your community.</p>
+<section id="authView" class="auth-layout">
+
+  <div class="intro">
+    <h1>Connect with people who matter.</h1>
+    <p>Share updates, meet friends and connect with your community.</p>
+  </div>
+
+  <div class="panel auth-panel">
+
+    <div class="tabs">
+      <button class="tab active" data-tab="email">Email</button>
+      <button class="tab" data-tab="phone">Phone</button>
     </div>
 
-    <div class="panel auth-panel">
+    <div id="emailPane">
 
-      <div class="tabs">
-        <button class="tab active" data-tab="email">Email</button>
-        <button class="tab" data-tab="phone">Phone</button>
-      </div>
+      <form id="emailLoginForm">
+        <h3>Login to Connect</h3>
+        <input id="loginEmail" type="email"
+          placeholder="Email address" required>
 
-      <!-- Email login and signup -->
-      <div id="emailPane">
+        <input id="loginPassword" type="password"
+          placeholder="Password" required>
 
-        <form id="emailLoginForm">
-          <input id="loginEmail" type="email"
-            placeholder="Email address" required>
-
-          <input id="loginPassword" type="password"
-            placeholder="Password" required>
-
-          <button class="btn primary full" type="submit">
-            Log in
-          </button>
-        </form>
-
-        <div class="separator">OR</div>
-
-        <form id="signupForm">
-          <h3>Create a new account</h3>
-
-          <input id="signupName" type="text"
-            placeholder="Your name" required>
-
-          <input id="signupEmail" type="email"
-            placeholder="Email address" required>
-
-          <input id="signupPassword" type="password"
-            placeholder="Create password (6+ characters)"
-            minlength="6" required>
-
-          <button class="btn success full" type="submit">
-            Create account
-          </button>
-        </form>
-
-      </div>
-
-      <!-- Phone verification -->
-      <div id="phonePane" class="hidden">
-        <p>Enter your phone number with country code.</p>
-
-        <input id="phoneNumber" type="tel"
-          placeholder="+8801XXXXXXXXX">
-
-        <div id="recaptcha-container"></div>
-
-        <button id="sendCodeBtn" class="btn primary full">
-          Send verification code
+        <button class="btn primary full" type="submit">
+          Log in
         </button>
-
-        <div id="otpArea" class="hidden">
-          <input id="otpCode" type="text"
-            inputmode="numeric"
-            placeholder="6-digit verification code">
-
-          <button id="verifyCodeBtn" class="btn success full">
-            Verify and continue
-          </button>
-        </div>
-      </div>
-
-      <p id="authMessage" class="message"></p>
-
-    </div>
-  </section>
-
-  <!-- Main social network -->
-  <section id="appView" class="app-layout hidden">
-
-    <aside class="side-card">
-      <div class="avatar" id="sideAvatar">C</div>
-      <h3 id="sideName">Your profile</h3>
-      <p id="sideEmail"></p>
-    </aside>
-
-    <section class="feed">
-
-      <div id="verifyNotice" class="notice hidden">
-        Please verify your email address.
-        <button id="resendVerification" class="text-btn">
-          Resend verification email
-        </button>
-      </div>
-
-      <!-- Create post -->
-      <form id="postForm" class="panel composer">
-
-        <textarea id="postText"
-          rows="3"
-          maxlength="2000"
-          placeholder="What's on your mind?"
-          required></textarea>
-
-        <div class="composer-footer">
-          <span>Share with your community</span>
-          <button class="btn primary" type="submit">
-            Publish
-          </button>
-        </div>
-
       </form>
 
-      <!-- Posts appear here -->
-      <div id="feedList" class="feed-list"></div>
+      <div class="separator">OR</div>
 
-    </section>
+      <form id="signupForm">
+        <h3>Create a new account</h3>
+
+        <input id="signupName" type="text"
+          placeholder="Your name" required>
+
+        <input id="signupEmail" type="email"
+          placeholder="Email address" required>
+
+        <input id="signupPassword" type="password"
+          placeholder="Password (minimum 6 characters)"
+          minlength="6" required>
+
+        <button class="btn success full" type="submit">
+          Create account
+        </button>
+      </form>
+
+    </div>
+
+    <div id="phonePane" class="hidden">
+      <h3>Phone Login</h3>
+
+      <input id="phoneNumber" type="tel"
+        placeholder="+8801XXXXXXXXX">
+
+      <div id="recaptcha-container"></div>
+
+      <button id="sendCodeBtn" class="btn primary full">
+        Send verification code
+      </button>
+
+      <div id="otpArea" class="hidden">
+        <input id="otpCode" type="text"
+          inputmode="numeric"
+          placeholder="6-digit OTP">
+
+        <button id="verifyCodeBtn" class="btn success full">
+          Verify and continue
+        </button>
+      </div>
+    </div>
+
+    <p id="authMessage" class="message"></p>
+
+  </div>
+</section>
+
+<section id="appView" class="app-layout hidden">
+
+  <aside class="side-card">
+    <div class="avatar" id="sideAvatar">C</div>
+    <h3 id="sideName">Your profile</h3>
+    <p id="sideEmail"></p>
+  </aside>
+
+  <section class="feed">
+
+    <div id="verifyNotice" class="notice hidden">
+      Your email is not verified yet.
+      <button id="resendVerification" class="text-btn">
+        Resend verification email
+      </button>
+      <button id="refreshVerification" class="text-btn">
+        I've verified my email
+      </button>
+    </div>
+
+    <form id="postForm" class="panel composer">
+      <textarea id="postText" rows="3"
+        maxlength="2000"
+        placeholder="What's on your mind?"
+        required></textarea>
+
+      <div class="composer-footer">
+        <span>Share with your community</span>
+        <button class="btn primary" type="submit">
+          Publish
+        </button>
+      </div>
+    </form>
+
+    <div id="feedList" class="feed-list"></div>
+
   </section>
+</section>
+
 </main>
 
 <div id="toast" class="toast"></div>
-<script>
-    // Firebase libraries
+
+<script type="module">
+
+// FIREBASE IMPORTS
+
 import { initializeApp } from
 "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
@@ -488,44 +311,44 @@ import {
 "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 
-// YOUR FIREBASE CONFIGURATION
+// FIREBASE CONFIGURATION
+
 const firebaseConfig = {
-    apiKey: "AIzaSyBx6UsuDBiF0kY68qwRfxJrfaP3Skexkwo",
-    authDomain: "connect-social-platform.firebaseapp.com",
-    projectId: "connect-social-platform",
-    storageBucket: "connect-social-platform.firebasestorage.app",
-    messagingSenderId: "194100976628",
-    appId: "1:194100976628:web:13d49fbcf9dcc7c171b7a1"
-  };
+  apiKey: "AIzaSyBx6UsuDBiF0kY68qwRfxJrfaP3Skexkwo",
+  authDomain: "connect-social-platform.firebaseapp.com",
+  projectId: "connect-social-platform",
+  storageBucket: "connect-social-platform.firebasestorage.app",
+  messagingSenderId: "194100976628",
+  appId: "1:194100976628:web:13d49fbcf9dcc7c171b7a1"
+};
 
 
-// Initialize Firebase
+// INITIALIZE FIREBASE
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
 
-// Variables
+// VARIABLES
+
 const $ = id => document.getElementById(id);
 
 let confirmationResult = null;
 let recaptcha = null;
 let stopFeed = null;
+let activeUser = null;
 
 
-// Show messages
+// MESSAGES
+
 function message(text, error = true) {
   $("authMessage").textContent = text;
-
-  $("authMessage").style.color =
-    error ? "red" : "green";
+  $("authMessage").style.color = error ? "red" : "green";
 }
 
-
-// Notification
 function toast(text) {
   const el = $("toast");
-
   el.textContent = text;
   el.classList.add("show");
 
@@ -535,26 +358,65 @@ function toast(text) {
 }
 
 
-// Show application
+// FRIENDLY ERRORS
+
+function readableError(err) {
+  const errors = {
+    "auth/invalid-credential":
+      "Incorrect email or password.",
+
+    "auth/email-already-in-use":
+      "This email already has an account.",
+
+    "auth/weak-password":
+      "Password must be at least 6 characters.",
+
+    "auth/invalid-email":
+      "Please enter a valid email address.",
+
+    "auth/invalid-phone-number":
+      "Enter a valid phone number with country code.",
+
+    "auth/too-many-requests":
+      "Too many attempts. Try again later.",
+
+    "auth/operation-not-allowed":
+      "Enable this login method in Firebase.",
+
+    "auth/invalid-verification-code":
+      "Incorrect OTP code.",
+
+    "auth/network-request-failed":
+      "Check your internet connection.",
+
+    "permission-denied":
+      "Firebase permission denied. Check Firestore rules."
+  };
+
+  return errors[err.code] || err.message || "Something went wrong.";
+}
+
+
+// SHOW APP
+
 function showApp(user) {
+
+  activeUser = user;
 
   $("authView").classList.add("hidden");
   $("appView").classList.remove("hidden");
-
   $("logoutBtn").classList.remove("hidden");
 
-  $("topUser").textContent =
-    user.displayName || user.email || user.phoneNumber || "";
+  const name =
+    user.displayName ||
+    user.email ||
+    user.phoneNumber ||
+    "Community member";
 
-  $("sideName").textContent =
-    user.displayName || "Community member";
-
-  $("sideEmail").textContent =
-    user.email || user.phoneNumber || "";
-
-  $("sideAvatar").textContent =
-    (user.displayName || user.email ||
-     user.phoneNumber || "C").charAt(0).toUpperCase();
+  $("topUser").textContent = name;
+  $("sideName").textContent = user.displayName || "Community member";
+  $("sideEmail").textContent = user.email || user.phoneNumber || "";
+  $("sideAvatar").textContent = name.charAt(0).toUpperCase();
 
   $("verifyNotice").classList.toggle(
     "hidden",
@@ -565,12 +427,14 @@ function showApp(user) {
 }
 
 
-// Show login page
+// SHOW LOGIN
+
 function showAuth() {
+
+  activeUser = null;
 
   $("authView").classList.remove("hidden");
   $("appView").classList.add("hidden");
-
   $("logoutBtn").classList.add("hidden");
   $("topUser").textContent = "";
 
@@ -581,7 +445,8 @@ function showAuth() {
 }
 
 
-// Check login status
+// AUTH STATE
+
 onAuthStateChanged(auth, user => {
 
   if (user) {
@@ -594,6 +459,7 @@ onAuthStateChanged(auth, user => {
 
 
 // EMAIL LOGIN
+
 $("emailLoginForm").addEventListener("submit", async e => {
 
   e.preventDefault();
@@ -607,6 +473,8 @@ $("emailLoginForm").addEventListener("submit", async e => {
       $("loginPassword").value
     );
 
+    toast("Login successful!");
+
   } catch (err) {
 
     message(readableError(err));
@@ -617,12 +485,18 @@ $("emailLoginForm").addEventListener("submit", async e => {
 
 
 // CREATE ACCOUNT
+
 $("signupForm").addEventListener("submit", async e => {
 
   e.preventDefault();
   message("");
 
   const name = $("signupName").value.trim();
+
+  if (!name) {
+    message("Please enter your name.");
+    return;
+  }
 
   try {
 
@@ -640,15 +514,18 @@ $("signupForm").addEventListener("submit", async e => {
     await setDoc(
       doc(db, "users", credential.user.uid),
       {
-        name: name,
+        name,
         email: credential.user.email,
+        uid: credential.user.uid,
         createdAt: serverTimestamp()
       }
     );
 
     await sendEmailVerification(credential.user);
 
-    toast("Account created! Please verify your email.");
+    toast("Account created! Verification email sent.");
+
+    $("signupForm").reset();
 
   } catch (err) {
 
@@ -660,19 +537,25 @@ $("signupForm").addEventListener("submit", async e => {
 
 
 // LOGOUT
+
 $("logoutBtn").addEventListener("click", async () => {
 
   try {
+
     await signOut(auth);
     toast("Successfully logged out.");
+
   } catch (err) {
+
     toast(readableError(err));
+
   }
 
 });
 
 
-// LOGIN METHOD TABS
+// LOGIN TABS
+
 document.querySelectorAll(".tab").forEach(tab => {
 
   tab.addEventListener("click", () => {
@@ -698,29 +581,55 @@ document.querySelectorAll(".tab").forEach(tab => {
 });
 
 
-// SEND PHONE VERIFICATION CODE
+// PHONE RECAPTCHA
+
+function resetRecaptcha() {
+
+  if (recaptcha) {
+    recaptcha.clear();
+    recaptcha = null;
+  }
+
+  $("recaptcha-container").innerHTML = "";
+}
+
+function createRecaptcha() {
+
+  if (!recaptcha) {
+
+    recaptcha = new RecaptchaVerifier(
+      auth,
+      "recaptcha-container",
+      { size: "normal" }
+    );
+
+  }
+
+  return recaptcha;
+}
+
+
+// SEND PHONE OTP
+
 $("sendCodeBtn").addEventListener("click", async () => {
 
   message("");
 
   try {
 
-    if (!recaptcha) {
+    const phone = $("phoneNumber").value.trim();
 
-      recaptcha = new RecaptchaVerifier(
-        auth,
-        "recaptcha-container",
-        { size: "normal" }
-      );
-
+    if (!phone.startsWith("+")) {
+      throw new Error("Use international format, e.g. +8801XXXXXXXXX");
     }
 
-    confirmationResult =
-      await signInWithPhoneNumber(
-        auth,
-        $("phoneNumber").value.trim(),
-        recaptcha
-      );
+    const verifier = createRecaptcha();
+
+    confirmationResult = await signInWithPhoneNumber(
+      auth,
+      phone,
+      verifier
+    );
 
     $("otpArea").classList.remove("hidden");
 
@@ -729,31 +638,33 @@ $("sendCodeBtn").addEventListener("click", async () => {
   } catch (err) {
 
     message(readableError(err));
-
-    if (recaptcha) {
-      recaptcha.clear();
-      recaptcha = null;
-    }
+    resetRecaptcha();
 
   }
 
 });
 
 
-// VERIFY PHONE OTP
+// VERIFY OTP
+
 $("verifyCodeBtn").addEventListener("click", async () => {
 
   try {
 
     if (!confirmationResult) {
-      throw new Error("Request a verification code first.");
+      throw new Error("Please request an OTP first.");
     }
 
-    await confirmationResult.confirm(
-      $("otpCode").value.trim()
-    );
+    const code = $("otpCode").value.trim();
 
-    toast("Phone verified successfully!");
+    if (!code) {
+      throw new Error("Enter the OTP code.");
+    }
+
+    await confirmationResult.confirm(code);
+
+    confirmationResult = null;
+    toast("Phone login successful!");
 
   } catch (err) {
 
@@ -764,13 +675,17 @@ $("verifyCodeBtn").addEventListener("click", async () => {
 });
 
 
-// RESEND EMAIL VERIFICATION
+// RESEND VERIFICATION EMAIL
+
 $("resendVerification").addEventListener("click", async () => {
 
   try {
 
-    await sendEmailVerification(auth.currentUser);
+    if (!auth.currentUser || auth.currentUser.emailVerified) {
+      return;
+    }
 
+    await sendEmailVerification(auth.currentUser);
     toast("Verification email sent!");
 
   } catch (err) {
@@ -782,38 +697,25 @@ $("resendVerification").addEventListener("click", async () => {
 });
 
 
-// CREATE A POST
-$("postForm").addEventListener("submit", async e => {
+// REFRESH EMAIL VERIFICATION STATUS
 
-  e.preventDefault();
-
-  const text = $("postText").value.trim();
-
-  if (!text) return;
+$("refreshVerification").addEventListener("click", async () => {
 
   try {
 
-    await addDoc(collection(db, "posts"), {
+    if (!auth.currentUser) return;
 
-      text: text,
+    await auth.currentUser.reload();
 
-      uid: auth.currentUser.uid,
+    const user = auth.currentUser;
 
-      author:
-        auth.currentUser.displayName ||
-        auth.currentUser.email ||
-        auth.currentUser.phoneNumber ||
-        "Community member",
+    showApp(user);
 
-      createdAt: serverTimestamp(),
-
-      likes: []
-
-    });
-
-    $("postText").value = "";
-
-    toast("Your post was published!");
+    if (user.emailVerified) {
+      toast("Email verified successfully!");
+    } else {
+      toast("Email is not verified yet.");
+    }
 
   } catch (err) {
 
@@ -824,11 +726,57 @@ $("postForm").addEventListener("submit", async e => {
 });
 
 
-// LOAD LIVE POSTS
+// CREATE POST
+
+$("postForm").addEventListener("submit", async e => {
+
+  e.preventDefault();
+
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const text = $("postText").value.trim();
+
+  if (!text) return;
+
+  try {
+
+    await addDoc(collection(db, "posts"), {
+
+      text,
+      uid: user.uid,
+
+      author:
+        user.displayName ||
+        user.email ||
+        user.phoneNumber ||
+        "Community member",
+
+      createdAt: serverTimestamp(),
+      likes: []
+
+    });
+
+    $("postText").value = "";
+
+    toast("Post published successfully!");
+
+  } catch (err) {
+
+    toast(readableError(err));
+
+  }
+
+});
+
+
+// LIVE FEED
+
 function listenToFeed() {
 
   if (stopFeed) {
     stopFeed();
+    stopFeed = null;
   }
 
   const q = query(
@@ -839,13 +787,14 @@ function listenToFeed() {
   stopFeed = onSnapshot(q, snapshot => {
 
     const list = $("feedList");
-
-    list.innerHTML = "";
+    list.replaceChildren();
 
     if (snapshot.empty) {
 
-      list.innerHTML =
-        '<div class="empty">No posts yet. Be the first to share!</div>';
+      const empty = document.createElement("div");
+      empty.className = "panel";
+      empty.textContent = "No posts yet. Be the first to share!";
+      list.append(empty);
 
       return;
 
@@ -856,8 +805,11 @@ function listenToFeed() {
       const p = postSnap.data();
       const id = postSnap.id;
 
-      const liked =
-        (p.likes || []).includes(auth.currentUser.uid);
+      const user = auth.currentUser;
+      if (!user) return;
+
+      const likes = Array.isArray(p.likes) ? p.likes : [];
+      const liked = likes.includes(user.uid);
 
       const date = p.createdAt?.toDate
         ? p.createdAt.toDate().toLocaleString()
@@ -866,15 +818,12 @@ function listenToFeed() {
       const article = document.createElement("article");
       article.className = "panel post";
 
-      // Post header
       const head = document.createElement("div");
       head.className = "post-head";
 
       const avatar = document.createElement("div");
       avatar.className = "post-avatar";
-
-      avatar.textContent =
-        (p.author || "C").charAt(0).toUpperCase();
+      avatar.textContent = (p.author || "C").charAt(0).toUpperCase();
 
       const details = document.createElement("div");
 
@@ -889,34 +838,29 @@ function listenToFeed() {
       details.append(author, time);
       head.append(avatar, details);
 
-      // Post text
       const body = document.createElement("p");
       body.className = "post-body";
-      body.textContent = p.text;
+      body.textContent = p.text || "";
 
-      // Actions
       const actions = document.createElement("div");
       actions.className = "post-actions";
 
-      // LIKE BUTTON
-      const like = document.createElement("button");
+      // LIKE
 
-      like.className =
-        "text-btn" + (liked ? " liked" : "");
+      const like = document.createElement("button");
+      like.className = "text-btn" + (liked ? " liked" : "");
 
       like.textContent =
-        `${liked ? "♥ Liked" : "♡ Like"} · ${(p.likes || []).length}`;
+        `${liked ? "♥ Liked" : "♡ Like"} · ${likes.length}`;
 
       like.addEventListener("click", async () => {
 
         try {
 
           await updateDoc(doc(db, "posts", id), {
-
             likes: liked
-              ? arrayRemove(auth.currentUser.uid)
-              : arrayUnion(auth.currentUser.uid)
-
+              ? arrayRemove(user.uid)
+              : arrayUnion(user.uid)
           });
 
         } catch (err) {
@@ -929,27 +873,26 @@ function listenToFeed() {
 
       actions.append(like);
 
-      // DELETE YOUR OWN POST
-      if (p.uid === auth.currentUser.uid) {
+      // DELETE OWN POST
+
+      if (p.uid === user.uid) {
 
         const del = document.createElement("button");
-
         del.className = "text-btn";
         del.textContent = "Delete";
 
         del.addEventListener("click", async () => {
 
-          if (confirm("Delete this post?")) {
+          if (!confirm("Delete this post?")) return;
 
-            try {
+          try {
 
-              await deleteDoc(doc(db, "posts", id));
+            await deleteDoc(doc(db, "posts", id));
+            toast("Post deleted.");
 
-            } catch (err) {
+          } catch (err) {
 
-              toast(readableError(err));
-
-            }
+            toast(readableError(err));
 
           }
 
@@ -960,7 +903,6 @@ function listenToFeed() {
       }
 
       article.append(head, body, actions);
-
       list.append(article);
 
     });
@@ -973,37 +915,6 @@ function listenToFeed() {
 
 }
 
-
-// FRIENDLY ERROR MESSAGES
-function readableError(err) {
-
-  const errors = {
-
-    "auth/invalid-credential":
-      "Email or password is incorrect.",
-
-    "auth/email-already-in-use":
-      "This email already has an account.",
-
-    "auth/weak-password":
-      "Password must be at least 6 characters.",
-
-    "auth/invalid-phone-number":
-      "Enter a valid phone number with country code.",
-
-    "auth/too-many-requests":
-      "Too many attempts. Try again later.",
-
-    "auth/operation-not-allowed":
-      "Enable this login method in Firebase."
-
-  };
-
-  return errors[err.code] ||
-    err.message ||
-    "Something went wrong.";
-
-}
 </script>
 </body>
 </html>
