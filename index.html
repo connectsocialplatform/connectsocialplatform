@@ -99,6 +99,31 @@ input:focus,textarea:focus{
 .composer textarea{
   border:0;background:#f7f9fc;resize:vertical;
 }
+.media-tools{
+  display:flex;align-items:center;flex-wrap:wrap;gap:10px;
+  margin-bottom:12px;
+}
+.file-label{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 14px;border-radius:8px;
+  background:#edf1f8;color:var(--ink);
+  font-size:13px;font-weight:bold;cursor:pointer;
+}
+.file-label:hover{background:#e0eaff;color:var(--blue)}
+.file-name{font-size:13px;color:var(--muted)}
+.clear-media{
+  background:#fee2e2;color:#b91c1c;border:0;
+  padding:6px 10px;border-radius:7px;font-size:12px;font-weight:bold;
+}
+.preview-box{margin-bottom:14px}
+.preview-box img,
+.preview-box video,
+.post-media img,
+.post-media video{
+  width:100%;max-height:460px;object-fit:contain;
+  border-radius:12px;background:#0f172a;
+}
+.post-media{margin:14px 0}
 .composer-footer{
   display:flex;align-items:center;justify-content:space-between;
   gap:10px;
@@ -253,12 +278,25 @@ input:focus,textarea:focus{
     <form id="postForm" class="panel composer">
       <textarea id="postText" rows="3"
         maxlength="2000"
-        placeholder="What's on your mind?"
-        required></textarea>
+        placeholder="What's on your mind?"></textarea>
+
+      <div class="media-tools">
+        <label class="file-label" for="mediaInput">
+          📷 Photo / 🎥 Video
+        </label>
+        <input id="mediaInput" type="file"
+          accept="image/*,video/*" class="hidden">
+        <span id="fileName" class="file-name">No media selected</span>
+        <button type="button" id="clearMediaBtn" class="clear-media hidden">
+          Remove
+        </button>
+      </div>
+
+      <div id="previewBox" class="preview-box hidden"></div>
 
       <div class="composer-footer">
         <span>Share with your community</span>
-        <button class="btn primary" type="submit">
+        <button id="publishBtn" class="btn primary" type="submit">
           Publish
         </button>
       </div>
@@ -310,6 +348,15 @@ import {
 } from
 "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
+import {
+  getStorage,
+  ref,
+  uploadBytes,
+  getDownloadURL,
+  deleteObject
+} from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+
 
 // FIREBASE CONFIGURATION
 
@@ -328,6 +375,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const storage = getStorage(app);
 
 
 // VARIABLES
@@ -338,6 +386,8 @@ let confirmationResult = null;
 let recaptcha = null;
 let stopFeed = null;
 let activeUser = null;
+let selectedFile = null;
+let previewUrl = null;
 
 
 // MESSAGES
@@ -390,7 +440,7 @@ function readableError(err) {
       "Check your internet connection.",
 
     "permission-denied":
-      "Firebase permission denied. Check Firestore rules."
+      "Firebase permission denied. Check Firestore/Storage rules."
   };
 
   return errors[err.code] || err.message || "Something went wrong.";
@@ -726,7 +776,77 @@ $("refreshVerification").addEventListener("click", async () => {
 });
 
 
-// CREATE POST
+// MEDIA SELECTION & PREVIEW
+
+function clearSelectedMedia() {
+  selectedFile = null;
+  $("mediaInput").value = "";
+  $("fileName").textContent = "No media selected";
+  $("clearMediaBtn").classList.add("hidden");
+  $("previewBox").classList.add("hidden");
+  $("previewBox").replaceChildren();
+
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  }
+}
+
+$("mediaInput").addEventListener("change", () => {
+  const file = $("mediaInput").files?.[0];
+  if (!file) {
+    clearSelectedMedia();
+    return;
+  }
+
+  const isImage = file.type.startsWith("image/");
+  const isVideo = file.type.startsWith("video/");
+
+  if (!isImage && !isVideo) {
+    toast("Only image or video files are allowed.");
+    clearSelectedMedia();
+    return;
+  }
+
+  // ফাইল সাইজ সীমা (ছবি ১০ MB, ভিডিও ৫০ MB)
+  const maxBytes = isImage ? 10 * 1024 * 1024 : 50 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    toast(isImage ? "Image must be under 10 MB." : "Video must be under 50 MB.");
+    clearSelectedMedia();
+    return;
+  }
+
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+  }
+
+  selectedFile = file;
+  previewUrl = URL.createObjectURL(file);
+
+  $("fileName").textContent = file.name;
+  $("clearMediaBtn").classList.remove("hidden");
+
+  const box = $("previewBox");
+  box.replaceChildren();
+  box.classList.remove("hidden");
+
+  if (isImage) {
+    const img = document.createElement("img");
+    img.src = previewUrl;
+    img.alt = "Selected image preview";
+    box.append(img);
+  } else {
+    const video = document.createElement("video");
+    video.src = previewUrl;
+    video.controls = true;
+    box.append(video);
+  }
+});
+
+$("clearMediaBtn").addEventListener("click", clearSelectedMedia);
+
+
+// CREATE POST (WITH PHOTO / VIDEO)
 
 $("postForm").addEventListener("submit", async e => {
 
@@ -737,13 +857,38 @@ $("postForm").addEventListener("submit", async e => {
 
   const text = $("postText").value.trim();
 
-  if (!text) return;
+  if (!text && !selectedFile) {
+    toast("Write something or select a photo/video.");
+    return;
+  }
+
+  const publishBtn = $("publishBtn");
+  publishBtn.disabled = true;
+  publishBtn.textContent = selectedFile ? "Uploading..." : "Publishing...";
 
   try {
+
+    let mediaUrl = "";
+    let mediaType = "";
+    let mediaPath = "";
+
+    if (selectedFile) {
+      const isVideo = selectedFile.type.startsWith("video/");
+      const safeName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      mediaPath = `posts/${user.uid}/${Date.now()}_${safeName}`;
+
+      const storageRef = ref(storage, mediaPath);
+      await uploadBytes(storageRef, selectedFile);
+      mediaUrl = await getDownloadURL(storageRef);
+      mediaType = isVideo ? "video" : "image";
+    }
 
     await addDoc(collection(db, "posts"), {
 
       text,
+      mediaUrl,
+      mediaType,
+      mediaPath,
       uid: user.uid,
 
       author:
@@ -758,12 +903,18 @@ $("postForm").addEventListener("submit", async e => {
     });
 
     $("postText").value = "";
+    clearSelectedMedia();
 
     toast("Post published successfully!");
 
   } catch (err) {
 
     toast(readableError(err));
+
+  } finally {
+
+    publishBtn.disabled = false;
+    publishBtn.textContent = "Publish";
 
   }
 
@@ -838,9 +989,35 @@ function listenToFeed() {
       details.append(author, time);
       head.append(avatar, details);
 
-      const body = document.createElement("p");
-      body.className = "post-body";
-      body.textContent = p.text || "";
+      article.append(head);
+
+      if (p.text) {
+        const body = document.createElement("p");
+        body.className = "post-body";
+        body.textContent = p.text;
+        article.append(body);
+      }
+
+      if (p.mediaUrl) {
+        const mediaWrap = document.createElement("div");
+        mediaWrap.className = "post-media";
+
+        if (p.mediaType === "video") {
+          const video = document.createElement("video");
+          video.src = p.mediaUrl;
+          video.controls = true;
+          video.preload = "metadata";
+          mediaWrap.append(video);
+        } else {
+          const img = document.createElement("img");
+          img.src = p.mediaUrl;
+          img.alt = "Post media";
+          img.loading = "lazy";
+          mediaWrap.append(img);
+        }
+
+        article.append(mediaWrap);
+      }
 
       const actions = document.createElement("div");
       actions.className = "post-actions";
@@ -887,6 +1064,14 @@ function listenToFeed() {
 
           try {
 
+            if (p.mediaPath) {
+              try {
+                await deleteObject(ref(storage, p.mediaPath));
+              } catch (_) {
+                // স্টোরেজে ফাইল না থাকলে বা অনুমতি না পেলেও পোস্ট ডিলিট হবে
+              }
+            }
+
             await deleteDoc(doc(db, "posts", id));
             toast("Post deleted.");
 
@@ -902,7 +1087,7 @@ function listenToFeed() {
 
       }
 
-      article.append(head, body, actions);
+      article.append(actions);
       list.append(article);
 
     });
