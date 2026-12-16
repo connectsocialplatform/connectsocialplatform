@@ -899,8 +899,6 @@ $("postForm").addEventListener("submit", async e => {
 
     if (selectedFile) {
       const isVideo = selectedFile.type.startsWith("video/");
-      const safeName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      mediaPath = `posts/${user.uid}/${Date.now()}_${safeName}`;
 
       
 if (isVideo) {
