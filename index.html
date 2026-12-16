@@ -902,11 +902,15 @@ $("postForm").addEventListener("submit", async e => {
       const safeName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
       mediaPath = `posts/${user.uid}/${Date.now()}_${safeName}`;
 
-      const storageRef = ref(storage, mediaPath);
-      await uploadBytes(storageRef, selectedFile);
-      mediaUrl = await getDownloadURL(storageRef);
-      mediaType = isVideo ? "video" : "image";
-    }
+      
+if (isVideo) {
+  throw new Error("Video upload is not configured yet. Please select an image.");
+}
+
+mediaUrl = await uploadImage(selectedFile);
+mediaPath = "";
+mediaType = "image";
+
 
     await addDoc(collection(db, "posts"), {
 
