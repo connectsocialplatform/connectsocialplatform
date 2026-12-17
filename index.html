@@ -899,7 +899,7 @@ $("postForm").addEventListener("submit", async e => {
 
     if (selectedFile) {
       const isVideo = selectedFile.type.startsWith("video/");
-
+      }
       
 if (isVideo) {
   throw new Error("Video upload is not configured yet. Please select an image.");
