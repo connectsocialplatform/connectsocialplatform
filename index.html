@@ -873,6 +873,83 @@ $("clearMediaBtn").addEventListener("click", clearSelectedMedia);
 
 // CREATE POST (WITH PHOTO / VIDEO)
 
+// CREATE POST (WITH PHOTO / VIDEO)
+
+$("postForm").addEventListener("submit", async e => {
+
+  e.preventDefault();
+
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const text = $("postText").value.trim();
+
+  if (!text && !selectedFile) {
+    toast("Write something or select a photo/video.");
+    return;
+  }
+
+  const publishBtn = $("publishBtn");
+  publishBtn.disabled = true;
+  publishBtn.textContent = selectedFile ? "Uploading..." : "Publishing...";
+
+  try {
+
+    let mediaUrl = "";
+    let mediaType = "";
+    let mediaPath = "";
+
+    if (selectedFile) {
+
+      const isVideo = selectedFile.type.startsWith("video/");
+
+      if (isVideo) {
+        throw new Error("Video upload is not configured yet. Please select an image.");
+      }
+
+      mediaUrl = await uploadImage(selectedFile);
+      mediaPath = "";
+      mediaType = "image";
+
+    }
+
+    await addDoc(collection(db, "posts"), {
+
+      text,
+      mediaUrl,
+      mediaType,
+      mediaPath,
+      uid: user.uid,
+
+      author:
+        user.displayName ||
+        user.email ||
+        user.phoneNumber ||
+        "Community member",
+
+      createdAt: serverTimestamp(),
+      likes: []
+
+    });
+
+    $("postText").value = "";
+    clearSelectedMedia();
+
+    toast("Post published successfully!");
+
+  } catch (err) {
+
+    toast(readableError(err));
+
+  } finally {
+
+    publishBtn.disabled = false;
+    publishBtn.textContent = "Publish";
+
+  }
+
+});
+
 $("postForm").addEventListener("submit", async e => {
 
   e.preventDefault();
