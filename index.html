@@ -1210,14 +1210,29 @@ function listenToFeed() {
       if (p.mediaUrl) {
         const mediaWrap = document.createElement("div");
         mediaWrap.className = "post-media";
+      
+if (p.mediaType === "video") {
+  const video = document.createElement("video");
 
-        if (p.mediaType === "video") {
-          const video = document.createElement("video");
-          video.src = p.mediaUrl;
-          video.controls = true;
-          video.preload = "metadata";
-          mediaWrap.append(video);
-        } else {
+  video.src = p.mediaUrl;
+  video.controls = true;
+  video.preload = "metadata";
+  video.playsInline = true;
+  video.setAttribute("controlsList", "nodownload");
+  video.setAttribute("aria-label", "Post video player");
+
+  video.style.width = "100%";
+  video.style.maxHeight = "500px";
+  video.style.display = "block";
+  video.style.background = "#000";
+  video.style.borderRadius = "12px";
+  video.style.objectFit = "contain";
+
+  mediaWrap.append(video);
+}
+
+
+         else {
           const img = document.createElement("img");
           img.src = p.mediaUrl;
           img.alt = "Post media";
