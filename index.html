@@ -960,10 +960,10 @@ $("clearMediaBtn").addEventListener("click", clearSelectedMedia);
 
 
 
+
  // CREATE POST (WITH PHOTO / VIDEO)
 
 $("postForm").addEventListener("submit", async e => {
-
   e.preventDefault();
 
   const user = auth.currentUser;
@@ -981,119 +981,36 @@ $("postForm").addEventListener("submit", async e => {
   publishBtn.textContent = selectedFile ? "Uploading..." : "Publishing...";
 
   try {
-
-    let mediaUrl = "";
-    let mediaType = "";
-    let mediaPath = "";
-
-    
-if (selectedFile) {
-
-  if (selectedFile.type.startsWith("video/")) {
-    mediaUrl = await uploadVideo(selectedFile);
-    mediaType = "video";
-  } else {
-    mediaUrl = await uploadImage(selectedFile);
-    mediaType = "image";
-  }
-
-  mediaPath = "";
-
-}
-
-
-    await addDoc(collection(db, "posts"), {
-
-      text,
-      mediaUrl,
-      mediaType,
-      mediaPath,
-      uid: user.uid,
-
-      author:
-        user.displayName ||
-        user.email ||
-        user.phoneNumber ||
-        "Community member",
-
-      createdAt: serverTimestamp(),
-      likes: []
-
-    });
-
-    $("postText").value = "";
-    clearSelectedMedia();
-
-    toast("Post published successfully!");
-
-  } catch (err) {
-
-    toast(readableError(err));
-
-  } finally {
-
-    publishBtn.disabled = false;
-    publishBtn.textContent = "Publish";
-
-  }
-
-});
-
-$("postForm").addEventListener("submit", async e => {
-
-  e.preventDefault();
-
-  const user = auth.currentUser;
-  if (!user) return;
-
-  const text = $("postText").value.trim();
-
-  if (!text && !selectedFile) {
-    toast("Write something or select a photo/video.");
-    return;
-  }
-
-  const publishBtn = $("publishBtn");
-  publishBtn.disabled = true;
-  publishBtn.textContent = selectedFile ? "Uploading..." : "Publishing...";
-
-  try {
-
     let mediaUrl = "";
     let mediaType = "";
     let mediaPath = "";
 
     if (selectedFile) {
-
-      const isVideo = selectedFile.type.startsWith("video/");
-
-      if (isVideo) {
-        throw new Error("Video upload is not configured yet. Please select an image.");
+      if (selectedFile.type.startsWith("video/")) {
+        mediaUrl = await uploadVideo(selectedFile);
+        mediaType = "video";
+      } else {
+        mediaUrl = await uploadImage(selectedFile);
+        mediaType = "image";
       }
 
-      mediaUrl = await uploadImage(selectedFile);
       mediaPath = "";
-      mediaType = "image";
-
     }
 
     await addDoc(collection(db, "posts"), {
-
       text,
       mediaUrl,
       mediaType,
       mediaPath,
       uid: user.uid,
-
       author:
         user.displayName ||
         user.email ||
         user.phoneNumber ||
         "Community member",
-
       createdAt: serverTimestamp(),
-      likes: []
-
+      likes: [],
+      views: 0
     });
 
     $("postText").value = "";
@@ -1102,97 +1019,14 @@ $("postForm").addEventListener("submit", async e => {
     toast("Post published successfully!");
 
   } catch (err) {
-
     toast(readableError(err));
 
   } finally {
-
     publishBtn.disabled = false;
     publishBtn.textContent = "Publish";
-
   }
-
 });
 
-$("postForm").addEventListener("submit", async e => {
-
-  e.preventDefault();
-
-  const user = auth.currentUser;
-  if (!user) return;
-
-  const text = $("postText").value.trim();
-
-  if (!text && !selectedFile) {
-    toast("Write something or select a photo/video.");
-    return;
-  }
-
-  const publishBtn = $("publishBtn");
-  publishBtn.disabled = true;
-  publishBtn.textContent = selectedFile ? "Uploading..." : "Publishing...";
-
-  try {
-
-    let mediaUrl = "";
-    let mediaType = "";
-    let mediaPath = "";
-
-    if (selectedFile) {
-      const isVideo = selectedFile.type.startsWith("video/");
-      }
-  if (isVideo) {
-  throw new Error("Video upload is not configured yet. Please select an image.");
-}
-
-mediaUrl = await uploadImage(selectedFile);
-mediaPath = "";
-mediaType = "image";    
-if (isVideo) {
-  throw new Error("Video upload is not configured yet. Please select an image.");
-}
-
-mediaUrl = await uploadImage(selectedFile);
-mediaPath = "";
-mediaType = "image";
-
-
-    await addDoc(collection(db, "posts"), {
-
-      text,
-      mediaUrl,
-      mediaType,
-      mediaPath,
-      uid: user.uid,
-
-      author:
-        user.displayName ||
-        user.email ||
-        user.phoneNumber ||
-        "Community member",
-
-      createdAt: serverTimestamp(),
-      likes: []
-
-    });
-
-    $("postText").value = "";
-    clearSelectedMedia();
-
-    toast("Post published successfully!");
-
-  } catch (err) {
-
-    toast(readableError(err));
-
-  } finally {
-
-    publishBtn.disabled = false;
-    publishBtn.textContent = "Publish";
-
-  }
-
-});
 const countedVideoViews = new Set();
 
 // LIVE FEED
