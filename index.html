@@ -569,15 +569,30 @@ function changeLanguage(language) {
 }
 
 function applyLanguage() {
-  $("languageSelect").value = currentLanguage;
-  $("logoutBtn").textContent = translate("logout");
-  $("postText").placeholder = translate("postPlaceholder");
-  $("publishBtn").textContent = translate("publish");
-  $("fileName").textContent = selectedFile
-    ? selectedFile.name
-    : translate("noMedia");
-  $("clearMediaBtn").textContent = translate("remove");
+  const languageSelect = $("languageSelect");
+  const logoutBtn = $("logoutBtn");
+  const postText = $("postText");
+  const publishBtn = $("publishBtn");
+  const fileName = $("fileName");
+  const clearMediaBtn = $("clearMediaBtn");
+
+  if (languageSelect) languageSelect.value = currentLanguage;
+  if (logoutBtn) logoutBtn.textContent = translate("logout");
+  if (postText) postText.placeholder = translate("postPlaceholder");
+  if (publishBtn) publishBtn.textContent = translate("publish");
+
+  if (fileName) {
+    fileName.textContent = selectedFile
+      ? selectedFile.name
+      : translate("noMedia");
+  }
+
+  if (clearMediaBtn) {
+    clearMediaBtn.textContent = translate("remove");
+  }
 }
+
+
 // VARIABLES
 
 const $ = id => document.getElementById(id);
