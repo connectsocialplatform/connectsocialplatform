@@ -554,8 +554,11 @@ const translations = {
   }
 };
 
+
+
+
 let currentLanguage =
-  localStorage.getItem("connectLanguage") || "en";
+ localStorage.getItem("connectLanguage") || "en";
 
 function translate(key) {
   return translations[currentLanguage][key] ||
@@ -563,11 +566,12 @@ function translate(key) {
 }
 
 function changeLanguage(language) {
+  if (language !== "bn" && language !== "en") return;
+
   currentLanguage = language;
   localStorage.setItem("connectLanguage", language);
   applyLanguage();
 }
-
 
 function applyLanguage() {
   const languageSelect = $("languageSelect");
