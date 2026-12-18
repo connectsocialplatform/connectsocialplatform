@@ -1265,6 +1265,7 @@ function listenToFeed() {
         const mediaWrap = document.createElement("div");
         mediaWrap.className = "post-media";
       
+
 if (p.mediaType === "video") {
   const video = document.createElement("video");
 
@@ -1273,7 +1274,6 @@ if (p.mediaType === "video") {
   video.preload = "metadata";
   video.playsInline = true;
   video.setAttribute("controlsList", "nodownload");
-  video.setAttribute("aria-label", "Post video player");
 
   video.style.width = "100%";
   video.style.maxHeight = "500px";
@@ -1282,8 +1282,36 @@ if (p.mediaType === "video") {
   video.style.borderRadius = "12px";
   video.style.objectFit = "contain";
 
-  mediaWrap.append(video);
+  const viewCount = document.createElement("div");
+  viewCount.className = "post-view-count";
+
+  let currentViews = Number(p.views) || 0;
+
+  viewCount.textContent = `👁 ${currentViews} views`;
+
+  video.addEventListener("play", async () => {
+    if (countedVideoViews.has(id)) return;
+
+    countedVideoViews.add(id);
+    currentViews++;
+
+    viewCount.textContent = `👁 ${currentViews} views`;
+
+    try {
+      await updateDoc(doc(db, "posts", id), {
+        views: increment(1)
+      });
+    } catch (err) {
+      countedVideoViews.delete(id);
+      currentViews--;
+      viewCount.textContent = `👁 ${currentViews} views`;
+      toast(readableError(err));
+    }
+  });
+
+  mediaWrap.append(video, viewCount);
 }
+
 
 
          else {
