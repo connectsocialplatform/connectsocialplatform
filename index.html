@@ -232,11 +232,24 @@ input:focus,textarea:focus{
 
 <body>
 
+
 <header class="topbar">
   <a class="brand" href="#">Connect</a>
+
+  <select id="languageSelect"
+    aria-label="Select language"
+    style="width:auto;margin:0 10px;padding:8px;border-radius:8px;border:1px solid #d8dfeb;">
+    <option value="bn">বাংলা</option>
+    <option value="en">English</option>
+  </select>
+
   <span id="topUser"></span>
-  <button id="logoutBtn" class="btn primary hidden">Log out</button>
+
+  <button id="logoutBtn" class="btn primary hidden">
+    Log out
+  </button>
 </header>
+
 
 <main>
 
