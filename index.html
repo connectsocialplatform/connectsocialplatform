@@ -578,11 +578,6 @@ function applyLanguage() {
     : translate("noMedia");
   $("clearMediaBtn").textContent = translate("remove");
 }
-
-$("languageSelect").addEventListener("change", e => {
-  changeLanguage(e.target.value);
-});
-
 // VARIABLES
 
 const $ = id => document.getElementById(id);
@@ -1343,7 +1338,6 @@ if (p.mediaType === "video") {
 
 }
 applyLanguage();
-
 </script>
 </body>
 </html>
