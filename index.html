@@ -504,6 +504,85 @@ const db = getFirestore(app);
 const storage = getStorage(app);
 
 
+// LANGUAGE SYSTEM
+
+const translations = {
+  bn: {
+    logout: "লগ আউট",
+    login: "লগইন করুন",
+    email: "ইমেইল",
+    phone: "ফোন",
+    loginTitle: "Connect-এ লগইন করুন",
+    emailAddress: "ইমেইল ঠিকানা",
+    password: "পাসওয়ার্ড",
+    signupTitle: "নতুন অ্যাকাউন্ট তৈরি করুন",
+    yourName: "আপনার নাম",
+    createAccount: "অ্যাকাউন্ট তৈরি করুন",
+    postPlaceholder: "আপনার মনে কী চলছে?",
+    publish: "প্রকাশ করুন",
+    photoVideo: "📷 ছবি / 🎥 ভিডিও",
+    noMedia: "কোনো ছবি বা ভিডিও নির্বাচন করা হয়নি",
+    remove: "সরান",
+    share: "আপনার কমিউনিটির সঙ্গে শেয়ার করুন",
+    home: "হোম",
+    like: "লাইক",
+    liked: "লাইক করেছেন",
+    delete: "মুছুন"
+  },
+
+  en: {
+    logout: "Log out",
+    login: "Log in",
+    email: "Email",
+    phone: "Phone",
+    loginTitle: "Login to Connect",
+    emailAddress: "Email address",
+    password: "Password",
+    signupTitle: "Create a new account",
+    yourName: "Your name",
+    createAccount: "Create account",
+    postPlaceholder: "What's on your mind?",
+    publish: "Publish",
+    photoVideo: "📷 Photo / 🎥 Video",
+    noMedia: "No media selected",
+    remove: "Remove",
+    share: "Share with your community",
+    home: "Home",
+    like: "Like",
+    liked: "Liked",
+    delete: "Delete"
+  }
+};
+
+let currentLanguage =
+  localStorage.getItem("connectLanguage") || "en";
+
+function translate(key) {
+  return translations[currentLanguage][key] ||
+    translations.en[key] || key;
+}
+
+function changeLanguage(language) {
+  currentLanguage = language;
+  localStorage.setItem("connectLanguage", language);
+  applyLanguage();
+}
+
+function applyLanguage() {
+  $("languageSelect").value = currentLanguage;
+  $("logoutBtn").textContent = translate("logout");
+  $("postText").placeholder = translate("postPlaceholder");
+  $("publishBtn").textContent = translate("publish");
+  $("fileName").textContent = selectedFile
+    ? selectedFile.name
+    : translate("noMedia");
+  $("clearMediaBtn").textContent = translate("remove");
+}
+
+$("languageSelect").addEventListener("change", e => {
+  changeLanguage(e.target.value);
+});
+
 // VARIABLES
 
 const $ = id => document.getElementById(id);
@@ -1263,6 +1342,7 @@ if (p.mediaType === "video") {
   });
 
 }
+applyLanguage();
 
 </script>
 </body>
