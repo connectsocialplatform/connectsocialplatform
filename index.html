@@ -580,6 +580,8 @@ function changeLanguage(language) {
 }
 
 function applyLanguage() {
+  const loginButton = document.querySelector("#emailLoginForm button[type='submit']");
+  const signupButton = document.querySelector("#signupForm button[type='submit']");
   const languageSelect = $("languageSelect");
   const logoutBtn = $("logoutBtn");
   const postText = $("postText");
