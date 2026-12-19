@@ -586,7 +586,30 @@ function applyLanguage() {
   const publishBtn = $("publishBtn");
   const fileName = $("fileName");
   const clearMediaBtn = $("clearMediaBtn");
+    const introTitle = document.querySelector(".intro h1");
+  const introText = document.querySelector(".intro p");
 
+  const loginTitle = document.querySelector("#emailLoginForm h3");
+  const signupTitle = document.querySelector("#signupForm h3");
+  const phoneTitle = document.querySelector("#phonePane h3");
+
+  if (introTitle) {
+    introTitle.textContent = currentLanguage === "bn"
+      ? "গুরুত্বপূর্ণ মানুষের সঙ্গে যুক্ত থাকুন।"
+      : "Connect with people who matter.";
+  }
+
+  if (introText) {
+    introText.textContent = currentLanguage === "bn"
+      ? "আপডেট শেয়ার করুন, বন্ধুদের সঙ্গে পরিচিত হন এবং কমিউনিটির সঙ্গে যুক্ত থাকুন।"
+      : "Share updates, meet friends and connect with your community.";
+  }
+
+  if (loginTitle) loginTitle.textContent = translate("loginTitle");
+  if (signupTitle) signupTitle.textContent = translate("signupTitle");
+  if (phoneTitle) phoneTitle.textContent = currentLanguage === "bn"
+    ? "ফোনে লগইন"
+    : "Phone Login";
   if (languageSelect) {
     languageSelect.value = currentLanguage;
   }
