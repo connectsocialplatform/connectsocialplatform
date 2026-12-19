@@ -1381,6 +1381,80 @@ if (p.mediaType === "video") {
       });
 
       actions.append(like);
+      
+      // COMMENT
+      const comment = document.createElement("button");
+      comment.className = "text-btn";
+      comment.textContent = "💬 Comment";
+
+      comment.addEventListener("click", async () => {
+        const commentText = prompt("Write your comment:");
+
+        if (!commentText || !commentText.trim()) return;
+
+        try {
+          await addDoc(collection(db, "posts", id, "comments"), {
+            uid: user.uid,
+            name: user.displayName || "User",
+            text: commentText.trim(),
+            createdAt: serverTimestamp()
+          });
+
+          toast("Comment added.");
+        } catch (err) {
+          toast(readableError(err));
+        }
+      });
+
+      actions.append(comment);
+
+
+      // SHARE
+      const share = document.createElement("button");
+      share.className = "text-btn";
+      share.textContent = "↗ Share";
+
+      share.addEventListener("click", async () => {
+        const postUrl = window.location.href + "#post-" + id;
+
+        try {
+          if (navigator.share) {
+            await navigator.share({
+              title: "Connect Post",
+              url: postUrl
+            });
+          } else {
+            await navigator.clipboard.writeText(postUrl);
+            toast("Post link copied.");
+          }
+        } catch (err) {
+          if (err.name !== "AbortError") {
+            toast("Could not share post.");
+          }
+        }
+      });
+
+      actions.append(share);
+
+
+      // SAVE
+      const save = document.createElement("button");
+      save.className = "text-btn";
+      save.textContent = "🔖 Save";
+
+      save.addEventListener("click", async () => {
+        try {
+          await updateDoc(doc(db, "users", user.uid), {
+            savedPosts: arrayUnion(id)
+          });
+
+          toast("Post saved.");
+        } catch (err) {
+          toast(readableError(err));
+        }
+      });
+
+      actions.append(save);
 
       // DELETE OWN POST
 
