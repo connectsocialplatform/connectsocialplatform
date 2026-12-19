@@ -665,8 +665,18 @@ if ($("signupPassword")) {
   }
 
   if (clearMediaBtn) {
-    clearMediaBtn.textContent = translate("remove");
-  }
+  clearMediaBtn.textContent = translate("remove");
+}
+
+// লগইন বাটনের বাংলা ও ইংরেজি
+if (loginButton) {
+  loginButton.textContent = translate("login");
+}
+
+// অ্যাকাউন্ট তৈরির বাটনের বাংলা ও ইংরেজি
+if (signupButton) {
+  signupButton.textContent = translate("createAccount");
+}
 }
 
 
