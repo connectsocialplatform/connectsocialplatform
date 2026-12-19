@@ -595,9 +595,13 @@ function applyLanguage() {
     const emailTab = document.querySelector('[data-tab="email"]');
   const phoneTab = document.querySelector('[data-tab="phone"]');
 
-  if (emailTab) emailTab.textContent = translate("email");
-  if (phoneTab) phoneTab.textContent = translate("phone");
+  if (emailTab) {
+  emailTab.textContent = currentLanguage === "bn" ? "ইমেইল" : "Email";
+}
 
+if (phoneTab) {
+  phoneTab.textContent = currentLanguage === "bn" ? "ফোন" : "Phone";
+}
   if ($("loginEmail")) {
   $("loginEmail").placeholder = translate("emailAddress");
 }
