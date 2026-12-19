@@ -494,14 +494,23 @@ const firebaseConfig = {
   messagingSenderId: "194100976628",
   appId: "1:194100976628:web:13d49fbcf9dcc7c171b7a1"
 };
-
-
 // INITIALIZE FIREBASE
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const storage = getStorage(app);
+ 
+// VARIABLES
+
+const $ = id => document.getElementById(id);
+
+let confirmationResult = null;
+let recaptcha = null;
+let stopFeed = null;
+let activeUser = null;
+let selectedFile = null;
+let previewUrl = null;
 
 
 // LANGUAGE SYSTEM
@@ -554,11 +563,8 @@ const translations = {
   }
 };
 
-
-
-
 let currentLanguage =
- localStorage.getItem("connectLanguage") || "en";
+  localStorage.getItem("connectLanguage") || "en";
 
 function translate(key) {
   return translations[currentLanguage][key] ||
@@ -608,30 +614,12 @@ function applyLanguage() {
   }
 }
 
+
 // LANGUAGE CHANGE BUTTON
 
 $("languageSelect").addEventListener("change", e => {
-  const language = e.target.value;
-
-  if (language === "bn" || language === "en") {
-    changeLanguage(language);
-  }
+  changeLanguage(e.target.value);
 });
-
-
-// VARIABLES
-
-const $ = id => document.getElementById(id);
-
-let confirmationResult = null;
-let recaptcha = null;
-let stopFeed = null;
-let activeUser = null;
-let selectedFile = null;
-let previewUrl = null;
-
-
-// MESSAGES
 
 function message(text, error = true) {
   $("authMessage").textContent = text;
