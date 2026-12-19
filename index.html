@@ -592,7 +592,33 @@ function applyLanguage() {
   const loginTitle = document.querySelector("#emailLoginForm h3");
   const signupTitle = document.querySelector("#signupForm h3");
   const phoneTitle = document.querySelector("#phonePane h3");
+    const emailTab = document.querySelector('[data-tab="email"]');
+  const phoneTab = document.querySelector('[data-tab="phone"]');
 
+  if (emailTab) emailTab.textContent = translate("email");
+  if (phoneTab) phoneTab.textContent = translate("phone");
+
+  if ($("loginEmail")) {
+  $("loginEmail").placeholder = translate("emailAddress");
+}
+
+if ($("loginPassword")) {
+  $("loginPassword").placeholder = translate("password");
+}
+
+if ($("signupName")) {
+  $("signupName").placeholder = translate("yourName");
+}
+
+if ($("signupEmail")) {
+  $("signupEmail").placeholder = translate("emailAddress");
+}
+if ($("signupPassword")) {
+  $("signupPassword").placeholder = currentLanguage === "bn"
+    ? "পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"
+    : "Password (minimum 6 characters)";
+}
+  
   if (introTitle) {
     introTitle.textContent = currentLanguage === "bn"
       ? "গুরুত্বপূর্ণ মানুষের সঙ্গে যুক্ত থাকুন।"
