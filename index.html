@@ -593,7 +593,129 @@ function changeLanguage(language) {
   localStorage.setItem("connectLanguage", language);
   applyLanguage();
 }
+// SHOW SAVED POSTS
 
+async function showSavedPosts() {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const savedSection = $("savedPostsSection");
+  const savedList = $("savedPostsList");
+
+  const composer = document.querySelector(".composer");
+  const feedList = $("feedList");
+
+  savedSection.classList.remove("hidden");
+  composer.classList.add("hidden");
+  feedList.classList.add("hidden");
+
+  savedList.replaceChildren();
+
+  const empty = document.createElement("div");
+  empty.className = "panel";
+  empty.textContent = "No saved posts yet.";
+
+  try {
+    const userSnap = await getDoc(doc(db, "users", user.uid));
+
+    if (!userSnap.exists()) {
+      savedList.append(empty);
+      return;
+    }
+
+    const savedPosts = userSnap.data().savedPosts || [];
+
+    if (!savedPosts.length) {
+      savedList.append(empty);
+      return;
+    }
+
+    for (const postId of savedPosts) {
+      const postSnap = await getDoc(doc(db, "posts", postId));
+
+      if (!postSnap.exists()) continue;
+
+      const p = postSnap.data();
+
+      const article = document.createElement("article");
+      article.className = "panel post";
+
+      const author = document.createElement("h3");
+      author.textContent = p.author || "Community member";
+      article.append(author);
+
+      if (p.text) {
+        const body = document.createElement("p");
+        body.className = "post-body";
+        body.textContent = p.text;
+        article.append(body);
+      }
+
+      if (p.mediaUrl) {
+        if (p.mediaType === "video") {
+          const video = document.createElement("video");
+          video.src = p.mediaUrl;
+          video.controls = true;
+          video.style.width = "100%";
+          article.append(video);
+        } else {
+          const img = document.createElement("img");
+          img.src = p.mediaUrl;
+          img.alt = "Saved post";
+          img.style.width = "100%";
+          img.style.borderRadius = "12px";
+          article.append(img);
+        }
+      }
+
+      const unsave = document.createElement("button");
+      unsave.className = "text-btn";
+      unsave.textContent = "🔖 Unsave";
+
+      unsave.addEventListener("click", async () => {
+        try {
+          await setDoc(doc(db, "users", user.uid), {
+            savedPosts: arrayRemove(postId)
+          }, { merge: true });
+
+          article.remove();
+
+          if (!savedList.children.length) {
+            savedList.append(empty);
+          }
+
+          toast("Post removed from saved.");
+        } catch (err) {
+          toast(readableError(err));
+        }
+      });
+
+      article.append(unsave);
+      savedList.append(article);
+    }
+
+    if (!savedList.children.length) {
+      savedList.append(empty);
+    }
+
+  } catch (err) {
+    toast(readableError(err));
+  }
+}
+
+
+// SAVED POSTS BUTTON
+
+$("savedPostsBtn").addEventListener("click", showSavedPosts);
+
+
+// RETURN TO HOME FEED
+
+$("savedPostsHomeBtn").addEventListener("click", () => {
+  $("savedPostsSection").classList.add("hidden");
+  document.querySelector(".composer").classList.remove("hidden");
+  $("feedList").classList.remove("hidden");
+});
 function applyLanguage() {
   const loginButton = document.querySelector("#emailLoginForm button[type='submit']");
   const signupButton = document.querySelector("#signupForm button[type='submit']");
