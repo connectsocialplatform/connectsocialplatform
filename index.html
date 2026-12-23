@@ -1436,26 +1436,56 @@ if (p.mediaType === "video") {
       });
 
       actions.append(share);
-
-
-      // SAVE
+      // SAVE / UNSAVE
       const save = document.createElement("button");
       save.className = "text-btn";
-      save.textContent = "🔖 Save";
+
+      let isSaved = false;
+      const userRef = doc(db, "users", user.uid);
+
+      getDoc(userRef).then(userSnap => {
+        if (userSnap.exists()) {
+          const savedPosts = userSnap.data().savedPosts || [];
+          isSaved = savedPosts.includes(id);
+          save.textContent = isSaved ? "🔖 Saved" : "🔖 Save";
+        } else {
+          save.textContent = "🔖 Save";
+        }
+      }).catch(err => {
+        save.textContent = "🔖 Save";
+        toast(readableError(err));
+      });
 
       save.addEventListener("click", async () => {
+        save.disabled = true;
+
         try {
-          await updateDoc(doc(db, "users", user.uid), {
-            savedPosts: arrayUnion(id)
+          await updateDoc(userRef, {
+            savedPosts: isSaved
+              ? arrayRemove(id)
+              : arrayUnion(id)
           });
 
-          toast("Post saved.");
+          isSaved = !isSaved;
+
+          save.textContent = isSaved
+            ? "🔖 Saved"
+            : "🔖 Save";
+
+          toast(isSaved
+            ? "Post saved."
+            : "Post removed from saved."
+          );
+
         } catch (err) {
           toast(readableError(err));
+        } finally {
+          save.disabled = false;
         }
       });
 
       actions.append(save);
+
 
       // DELETE OWN POST
 
