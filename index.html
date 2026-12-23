@@ -596,6 +596,7 @@ function changeLanguage(language) {
 // SHOW SAVED POSTS
 
 async function showSavedPosts() {
+  $("verifyNotice").classList.add("hidden");
   const user = auth.currentUser;
   if (!user) return;
 
