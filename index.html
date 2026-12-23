@@ -1460,12 +1460,11 @@ if (p.mediaType === "video") {
         save.disabled = true;
 
         try {
-          await updateDoc(userRef, {
-            savedPosts: isSaved
-              ? arrayRemove(id)
-              : arrayUnion(id)
-          });
-
+          await setDoc(userRef, {
+          savedPosts: isSaved
+          ? arrayRemove(id)
+          : arrayUnion(id)
+          }, { merge: true });
           isSaved = !isSaved;
 
           save.textContent = isSaved
