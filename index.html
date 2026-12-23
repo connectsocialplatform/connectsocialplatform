@@ -344,11 +344,17 @@ input:focus,textarea:focus{
     <h3 id="sideName">Your profile</h3>
     <p id="sideEmail"></p>
   </aside>
-<section id="savedPostsSection" class="feed hidden">
-  <h2>🔖 Saved Posts</h2>
-  <div id="savedPostsList"></div>
-</section>
-  <section class="feed">
+<section class="feed">
+
+  <section id="savedPostsSection" class="hidden">
+    <h2>🔖 Saved Posts</h2>
+
+    <button type="button" id="savedPostsHomeBtn" class="text-btn">
+      ← Home / Feed
+    </button>
+
+    <div id="savedPostsList" class="feed-list"></div>
+  </section>
 
     <div id="verifyNotice" class="notice hidden">
       Your email is not verified yet.
