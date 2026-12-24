@@ -815,6 +815,7 @@ $("cancelEditProfileBtn").addEventListener("click", () => {
   $("postForm").classList.remove("hidden");
 });
 
+
 // SAVE PROFILE
 
 $("editProfileForm").addEventListener("submit", async (e) => {
@@ -825,6 +826,7 @@ $("editProfileForm").addEventListener("submit", async (e) => {
 
   const name = $("editProfileName").value.trim();
   const bio = $("editProfileBio").value.trim();
+  const pictureFile = $("profilePictureInput").files[0];
 
   if (!name) {
     alert("Please enter your name.");
@@ -832,19 +834,49 @@ $("editProfileForm").addEventListener("submit", async (e) => {
   }
 
   try {
+    let photoURL = user.photoURL || "";
+
+    // UPLOAD PROFILE PICTURE
+    if (pictureFile) {
+      if (!pictureFile.type.startsWith("image/")) {
+        alert("Please select a valid image.");
+        return;
+      }
+
+      if (pictureFile.size > 5 * 1024 * 1024) {
+        alert("Image size must be less than 5 MB.");
+        return;
+      }
+
+      photoURL = await uploadImage(pictureFile);
+    }
+
+    // UPDATE FIREBASE PROFILE
     await updateProfile(user, {
-      displayName: name
+      displayName: name,
+      photoURL: photoURL
     });
 
+    // SAVE USER DATA
     await setDoc(doc(db, "users", user.uid), {
       name: name,
-      bio: bio
+      bio: bio,
+      photoURL: photoURL
     }, { merge: true });
 
+    // UPDATE SIDEBAR
     $("sideName").textContent = name;
     $("sideBio").textContent = bio;
     $("sideAvatar").textContent = name.charAt(0).toUpperCase();
+    
     $("topUser").textContent = name;
+
+    if (photoURL) {
+      $("sideAvatar").innerHTML = "";
+      $("sideAvatar").style.backgroundImage = `url("${photoURL}")`;
+      $("sideAvatar").style.backgroundSize = "cover";
+      $("sideAvatar").style.backgroundPosition = "center";
+    }
 
     $("editProfileSection").classList.add("hidden");
     $("feedList").classList.remove("hidden");
@@ -857,6 +889,7 @@ $("editProfileForm").addEventListener("submit", async (e) => {
     toast(readableError(error));
   }
 });
+
 function applyLanguage() {
   const loginButton = document.querySelector("#emailLoginForm button[type='submit']");
   const signupButton = document.querySelector("#signupForm button[type='submit']");
