@@ -1072,7 +1072,17 @@ function showApp(user) {
   $("sideName").textContent = user.displayName || "Community member";
   $("sideEmail").textContent = user.email || user.phoneNumber || "";
   $("sideAvatar").textContent = name.charAt(0).toUpperCase();
-
+  if (user.photoURL) {
+    $("sideAvatar").innerHTML = "";
+    $("sideAvatar").style.backgroundImage =
+      `url("${user.photoURL}")`;
+    $("sideAvatar").style.backgroundSize = "cover";
+    $("sideAvatar").style.backgroundPosition = "center";
+  } else {
+    $("sideAvatar").style.backgroundImage = "none";
+    $("sideAvatar").textContent =
+      name.charAt(0).toUpperCase();
+  }
   $("verifyNotice").classList.toggle(
     "hidden",
     !user.email || user.emailVerified
