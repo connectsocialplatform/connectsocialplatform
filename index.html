@@ -750,6 +750,75 @@ $("savedPostsHomeBtn").addEventListener("click", () => {
   document.querySelector(".composer").classList.remove("hidden");
   $("feedList").classList.remove("hidden");
 });
+  // OPEN EDIT PROFILE
+
+$("editProfileBtn").addEventListener("click", async () => {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const userSnap = await getDoc(doc(db, "users", user.uid));
+  const userData = userSnap.exists() ? userSnap.data() : {};
+
+  $("editProfileName").value =
+    userData.name || user.displayName || "";
+
+  $("editProfileBio").value = userData.bio || "";
+
+  $("editProfileSection").classList.remove("hidden");
+  $("feedList").classList.add("hidden");
+  $("postForm").classList.add("hidden");
+  $("savedPostsSection").classList.add("hidden");
+});
+
+// CANCEL EDIT PROFILE
+
+$("cancelEditProfileBtn").addEventListener("click", () => {
+  $("editProfileSection").classList.add("hidden");
+  $("feedList").classList.remove("hidden");
+  $("postForm").classList.remove("hidden");
+});
+
+// SAVE PROFILE
+
+$("editProfileForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const name = $("editProfileName").value.trim();
+  const bio = $("editProfileBio").value.trim();
+
+  if (!name) {
+    alert("Please enter your name.");
+    return;
+  }
+
+  try {
+    await updateProfile(user, {
+      displayName: name
+    });
+
+    await setDoc(doc(db, "users", user.uid), {
+      name: name,
+      bio: bio
+    }, { merge: true });
+
+    $("sideName").textContent = name;
+    $("sideAvatar").textContent = name.charAt(0).toUpperCase();
+    $("topUser").textContent = name;
+
+    $("editProfileSection").classList.add("hidden");
+    $("feedList").classList.remove("hidden");
+    $("postForm").classList.remove("hidden");
+
+    toast("Profile updated successfully!");
+
+  } catch (error) {
+    console.error(error);
+    toast(readableError(error));
+  }
+});
 function applyLanguage() {
   const loginButton = document.querySelector("#emailLoginForm button[type='submit']");
   const signupButton = document.querySelector("#signupForm button[type='submit']");
