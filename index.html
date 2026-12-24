@@ -756,18 +756,24 @@ $("editProfileBtn").addEventListener("click", async () => {
   const user = auth.currentUser;
   if (!user) return;
 
-  const userSnap = await getDoc(doc(db, "users", user.uid));
-  const userData = userSnap.exists() ? userSnap.data() : {};
+  try {
+    const userSnap = await getDoc(doc(db, "users", user.uid));
+    const userData = userSnap.exists() ? userSnap.data() : {};
 
-  $("editProfileName").value =
-    userData.name || user.displayName || "";
+    $("editProfileName").value =
+      userData.name || user.displayName || "";
 
-  $("editProfileBio").value = userData.bio || "";
+    $("editProfileBio").value = userData.bio || "";
 
-  $("editProfileSection").classList.remove("hidden");
-  $("feedList").classList.add("hidden");
-  $("postForm").classList.add("hidden");
-  $("savedPostsSection").classList.add("hidden");
+    $("editProfileSection").classList.remove("hidden");
+    $("feedList").classList.add("hidden");
+    $("postForm").classList.add("hidden");
+    $("savedPostsSection").classList.add("hidden");
+
+  } catch (error) {
+    console.error(error);
+    toast(readableError(error));
+  }
 });
 
 // CANCEL EDIT PROFILE
