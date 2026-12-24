@@ -795,7 +795,17 @@ $("editProfileBtn").addEventListener("click", async () => {
       userData.name || user.displayName || "";
 
     $("editProfileBio").value = userData.bio || "";
+const preview = $("profilePicturePreview");
 
+const photoURL = userData.photoURL || user.photoURL || "";
+
+if (photoURL) {
+  preview.src = photoURL;
+  preview.style.display = "block";
+} else {
+  preview.src = "";
+  preview.style.display = "none";
+}
     $("editProfileSection").classList.remove("hidden");
     $("feedList").classList.add("hidden");
     $("postForm").classList.add("hidden");
