@@ -1014,7 +1014,14 @@ function showApp(user) {
     "hidden",
     !user.email || user.emailVerified
   );
-
+  getDoc(doc(db, "users", user.uid)).then(userSnap => {
+    if (userSnap.exists()) {
+      $("sideBio").textContent =
+        userSnap.data().bio || "";
+    }
+  }).catch(error => {
+    console.error(error);
+  });
   listenToFeed();
 }
 
