@@ -764,6 +764,23 @@ $("savedPostsHomeBtn").addEventListener("click", () => {
   document.querySelector(".composer").classList.remove("hidden");
   $("feedList").classList.remove("hidden");
 });
+  // PROFILE PICTURE PREVIEW
+
+$("profilePictureInput").addEventListener("change", () => {
+  const file = $("profilePictureInput").files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image.");
+    return;
+  }
+
+  const preview = $("profilePicturePreview");
+
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+});
   // OPEN EDIT PROFILE
 
 $("editProfileBtn").addEventListener("click", async () => {
