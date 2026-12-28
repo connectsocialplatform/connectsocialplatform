@@ -1538,7 +1538,8 @@ function showApp(user) {
 function showAuth() {
 
   activeUser = null;
-
+document.body.classList.remove("logged-in");
+$("connectSearch").value = "";
   $("authView").classList.remove("hidden");
   $("appView").classList.add("hidden");
   $("logoutBtn").classList.add("hidden");
