@@ -1377,6 +1377,61 @@ function readableError(err) {
 
 // SHOW APP
 
+// CONNECT BOTTOM NAVIGATION
+
+function setActiveNav(buttonId) {
+  document.querySelectorAll(".nav-item").forEach(button => {
+    button.classList.remove("active");
+  });
+
+  const activeButton = $(buttonId);
+  if (activeButton) {
+    activeButton.classList.add("active");
+  }
+}
+
+// HOME
+$("homeNav").addEventListener("click", () => {
+  setActiveNav("homeNav");
+
+  $("savedPostsSection").classList.add("hidden");
+  $("editProfileSection").classList.add("hidden");
+
+  document.querySelector(".composer").classList.remove("hidden");
+  $("feedList").classList.remove("hidden");
+});
+
+// PROFILE
+$("profileNav").addEventListener("click", () => {
+  setActiveNav("profileNav");
+
+  $("editProfileBtn").click();
+});
+
+// REELS
+$("reelsNav").addEventListener("click", () => {
+  setActiveNav("reelsNav");
+  alert("Reels feature coming soon!");
+});
+
+// FRIENDS
+$("friendsNav").addEventListener("click", () => {
+  setActiveNav("friendsNav");
+  alert("Friends feature coming soon!");
+});
+
+// MARKETPLACE
+$("marketNav").addEventListener("click", () => {
+  setActiveNav("marketNav");
+  alert("Marketplace feature coming soon!");
+});
+
+// NOTIFICATIONS
+$("notificationsNav").addEventListener("click", () => {
+  setActiveNav("notificationsNav");
+  alert("Notifications feature coming soon!");
+});
+
 function showApp(user) {
 
   activeUser = user;
