@@ -479,6 +479,15 @@ body.logged-in .bottom-nav {
     display: none;
   }
 }
+  /* SEARCH BAR LOGIN VISIBILITY */
+
+body:not(.logged-in) .connect-search {
+  display: none;
+}
+
+body.logged-in .connect-search {
+  display: flex;
+}
 </style>
 </head>
 
