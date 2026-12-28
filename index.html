@@ -1608,6 +1608,9 @@ $("logoutBtn").addEventListener("click", async () => {
   try {
 
     await signOut(auth);
+
+    document.body.classList.remove("logged-in");
+
     toast("Successfully logged out.");
 
   } catch (err) {
