@@ -464,7 +464,21 @@ body {
     padding-bottom: 0;
   }
 }
+/* HIDE NAVIGATION WHEN LOGGED OUT */
 
+body:not(.logged-in) .bottom-nav {
+  display: none;
+}
+
+body.logged-in .bottom-nav {
+  display: flex;
+}
+
+@media(min-width:761px) {
+  body.logged-in .bottom-nav {
+    display: none;
+  }
+}
 </style>
 </head>
 
