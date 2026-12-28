@@ -1036,13 +1036,19 @@ function changeLanguage(language) {
 
   applyLanguage();
 }
-  // CONNECT POST SEARCH
+// CONNECT POST AND MEMBER SEARCH
 
-function searchConnectPosts() {
+let publicProfilesCache = null;
+
+async function searchConnectPosts() {
+
   const searchText = $("connectSearch").value
     .trim()
     .toLowerCase();
 
+  const results = $("memberSearchResults");
+
+  // SEARCH POSTS
   const posts = document.querySelectorAll("#feedList .post");
 
   posts.forEach(post => {
@@ -1053,6 +1059,78 @@ function searchConnectPosts() {
         ? ""
         : "none";
   });
+
+  // EMPTY SEARCH
+  if (!searchText) {
+    results.classList.add("hidden");
+    results.innerHTML = "";
+    return;
+  }
+
+  if (searchText.length < 2) {
+    results.classList.add("hidden");
+    return;
+  }
+
+  try {
+
+    // LOAD PUBLIC PROFILES
+    if (publicProfilesCache === null) {
+      const snapshot = await getDocs(
+        collection(db, "publicProfiles")
+      );
+
+      publicProfilesCache = snapshot.docs.map(item => item.data());
+    }
+
+    const matchedMembers = publicProfilesCache
+      .filter(member =>
+        (member.name || "")
+          .toLowerCase()
+          .includes(searchText)
+      )
+      .slice(0, 10);
+
+    results.innerHTML = "";
+    results.classList.remove("hidden");
+
+    if (!matchedMembers.length) {
+      results.textContent = "No members found.";
+      return;
+    }
+
+    matchedMembers.forEach(member => {
+
+      const item = document.createElement("div");
+      item.className = "member-result";
+
+      const avatar = document.createElement("div");
+      avatar.className = "member-result-avatar";
+
+      if (member.photoURL) {
+        const img = document.createElement("img");
+        img.src = member.photoURL;
+        img.alt = member.name || "Member";
+        avatar.append(img);
+      } else {
+        avatar.textContent =
+          (member.name || "C").charAt(0).toUpperCase();
+      }
+
+      const name = document.createElement("div");
+      name.className = "member-result-name";
+      name.textContent = member.name || "Community member";
+
+      item.append(avatar, name);
+      results.append(item);
+
+    });
+
+  } catch (error) {
+    console.error(error);
+    results.textContent = "Could not search members.";
+    results.classList.remove("hidden");
+  }
 }
 
 // SEARCH BUTTON
@@ -1061,13 +1139,14 @@ $("searchBtn").addEventListener("click", searchConnectPosts);
 // SEARCH WHILE TYPING
 $("connectSearch").addEventListener("input", searchConnectPosts);
 
-// SEARCH WHEN PRESSING ENTER
+// SEARCH WITH ENTER
 $("connectSearch").addEventListener("keydown", event => {
   if (event.key === "Enter") {
     event.preventDefault();
     searchConnectPosts();
   }
 });
+  
 // SHOW SAVED POSTS
 
 async function showSavedPosts() {
