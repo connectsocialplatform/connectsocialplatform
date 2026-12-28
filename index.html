@@ -1243,7 +1243,13 @@ $("editProfileForm").addEventListener("submit", async (e) => {
       bio: bio,
       photoURL: photoURL
     }, { merge: true });
+    // UPDATE PUBLIC PROFILE
 
+    await setDoc(doc(db, "publicProfiles", user.uid), {
+      uid: user.uid,
+      name: name,
+      photoURL: photoURL
+    }, { merge: true });
     // UPDATE SIDEBAR
     $("sideName").textContent = name;
     $("sideBio").textContent = bio;
