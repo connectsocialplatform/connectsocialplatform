@@ -974,6 +974,38 @@ function changeLanguage(language) {
 
   currentLanguage = language;
   localStorage.setItem("connectLanguage", language);
+  // CONNECT POST SEARCH
+
+function searchConnectPosts() {
+  const searchText = $("connectSearch").value
+    .trim()
+    .toLowerCase();
+
+  const posts = document.querySelectorAll("#feedList .post");
+
+  posts.forEach(post => {
+    const postText = post.textContent.toLowerCase();
+
+    post.style.display =
+      !searchText || postText.includes(searchText)
+        ? ""
+        : "none";
+  });
+}
+
+// SEARCH BUTTON
+$("searchBtn").addEventListener("click", searchConnectPosts);
+
+// SEARCH WHILE TYPING
+$("connectSearch").addEventListener("input", searchConnectPosts);
+
+// SEARCH WHEN PRESSING ENTER
+$("connectSearch").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    searchConnectPosts();
+  }
+});
   applyLanguage();
 }
 // SHOW SAVED POSTS
