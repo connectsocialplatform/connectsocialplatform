@@ -227,6 +227,77 @@ input:focus,textarea:focus{
   border-top: 1px solid #e3e8f0;
 }
 
+/* CONNECT STORIES DESIGN */
+
+.stories-section {
+  background: white;
+  padding: 16px;
+  margin: 15px 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.stories-section h3 {
+  margin: 0 0 14px;
+}
+
+.stories-list {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 5px;
+}
+
+.story-card {
+  min-width: 105px;
+  height: 165px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #2463eb, #172033);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 10px;
+  font-size: 12px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.create-story {
+  background: #e8efff;
+  color: var(--ink);
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.story-plus {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+}
+
+.stories-list::-webkit-scrollbar {
+  display: none;
+}
+
+@media(max-width:600px) {
+  .stories-section {
+    border-radius: 10px;
+    padding: 12px;
+  }
+
+  .story-card {
+    min-width: 100px;
+    height: 150px;
+  }
+}
+
 </style>
 </head>
 
@@ -369,7 +440,32 @@ input:focus,textarea:focus{
         I've verified my email
       </button>
     </div>
+    <!-- CONNECT STORIES -->
 
+<section class="stories-section">
+  <h3>Stories</h3>
+
+  <div class="stories-list">
+
+    <div class="story-card create-story">
+      <div class="story-plus">+</div>
+      <span>Create Story</span>
+    </div>
+
+    <div class="story-card">
+      <span>Connect Member</span>
+    </div>
+
+    <div class="story-card">
+      <span>Community</span>
+    </div>
+
+    <div class="story-card">
+      <span>Friends</span>
+    </div>
+
+  </div>
+</section>
     <form id="postForm" class="panel composer">
       <textarea id="postText" rows="3"
         maxlength="2000"
